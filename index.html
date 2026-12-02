@@ -469,7 +469,7 @@
     <div id="profileBlock" style="display:none;"></div>
     <div class="card quiet" id="repAddCard" style="display:none;">
       <div class="rep-head"><div class="block-title" data-i18n="rep_title">Ma répartition</div><span class="rep-badge" data-i18n="rep_badge">Facultatif</span></div>
-      <p class="subtitle" style="margin:6px 0 14px;" data-i18n="rep_intro">Partage ce que tu possèdes en parts, selon ton budget. Facultatif.</p>
+      <p class="subtitle" id="repIntro" style="margin:6px 0 14px;" data-i18n="rep_intro">Partage ce que tu possèdes en parts, selon ton budget. Facultatif.</p>
       <button type="button" class="btn-primary" id="repAddBtn" data-i18n="btn_add_rep" style="margin-top:0;">Ajouter une répartition</button>
     </div>
     <div id="repFlowHead" style="display:none;">
@@ -655,7 +655,7 @@
 
     <div class="block"><div class="card quiet">
       <div class="block-title" data-i18n="title_about">À propos</div>
-      <p class="subtitle" style="margin:0 0 6px;">WIS€ — v1.6</p>
+      <p class="subtitle" style="margin:0 0 6px;">WIS€ — v1.7</p>
 
     </div></div>
 
@@ -716,7 +716,7 @@
     totalCents:null, base:10, combo:null, labels:null, finalized:false, repartitions:[],
     goals:[], totalAssociatedToGoals:0, associationLog:[],
     expenses:[], chat:{ messages:[] },
-    account:{ name:'', photo:null }, profile:null, budget:null, repOpen:false, onboardingSeen:false,
+    account:{ name:'', photo:null }, profile:null, budget:null, repOpen:false, repDone:false, onboardingSeen:false,
     settings:{ lang:'fr', currency:'EUR', theme:'dark', notifications:false }
   };
   let nextExpId = 1;
@@ -764,8 +764,9 @@
       prof_part_wants:"Plaisirs",
       prof_part_savings:"Épargne",
       prof_part_buffer:"Marge",
-      manual_title:"Choisir ma combinaison moi-même (facultatif)", manual_title_change:"Changer ma combinaison (facultatif)", manual_help:"Tu peux aussi composer ta répartition à la main : choisis une base, puis une combinaison de chiffres qui fait 10 (ou 100). Tu pourras la changer quand tu veux.", manual_need_total:"Indique d'abord ce que tu possèdes pour voir les combinaisons.",
+      manual_title:"Choisir ma combinaison moi-même (facultatif)", manual_title_change:"Changer ma combinaison (facultatif)", manual_help:"Compose ta répartition à la main : choisis une base, puis une combinaison de chiffres qui fait 10 (ou 100). Tu pourras la changer quand tu veux.", manual_need_total:"Indique d'abord ce que tu possèdes pour voir les combinaisons.",
       rep_title:"Ma répartition", rep_badge:"Facultatif", rep_intro:"Partage ce que tu possèdes en parts, selon ton budget. Tu peux le faire quand tu veux, ou pas du tout : le budget fonctionne très bien seul.", btn_add_rep:"Ajouter une répartition", rep_flow_title:"Nouvelle répartition", rep_cancel:"Annuler", rep_remove:"Retirer la répartition", rep_remove_confirm:"Confirmer le retrait ?",
+      manual_title_main:"Choisir ma combinaison", manual_title_change_main:"Changer ma combinaison", rep_intro_again:"Ajoute une nouvelle répartition de ce que tu possèdes : indique le montant, choisis ta combinaison et nomme chaque part.",
       prof_part_pct:"≈ {p} %",
       prof_res_why:"Tes besoins (charges fixes et essentiel) représentent {n} % de tes revenus, tes plaisirs {w} %, et tu souhaites épargner {s} %.",
       prof_res_buffer:"Il te reste {b} par mois : je l'ai placé dans « Marge », pour les imprévus.",
@@ -812,7 +813,7 @@
       title_settings:"Paramètres", lbl_language:"Langue", lbl_currency:"Monnaie", lbl_mode:"Mode",
       mode_dark:"Sombre", mode_light:"Clair",
       title_help:"Aide",
-      help_home_title:"Répartition", help_home_text:"Règle ton budget du mois avec les curseurs : les calculs se font en direct. Ensuite, si tu veux, ajoute une répartition de ce que tu possèdes : l'idée est de la répartir selon tes dépenses et selon leur importance. L'appli peut te proposer une répartition adaptée, ou tu choisis ta combinaison toi-même. La répartition est facultative : tu peux en ajouter, en changer ou en retirer à tout moment.",
+      help_home_title:"Répartition", help_home_text:"Règle ton budget du mois avec les curseurs : les calculs se font en direct. Ensuite, si tu veux, ajoute une répartition de ce que tu possèdes : l'idée est de la répartir selon tes dépenses et selon leur importance. L'appli peut te proposer une répartition adaptée, ou tu choisis ta combinaison toi-même. La répartition est facultative : tu peux en ajouter, en changer ou en retirer à tout moment. La première fois, l'appli peut te proposer une répartition à partir de ton budget ; ensuite, chaque nouvelle répartition se compose librement, car les noms et les montants des parts peuvent changer.",
       help_goal_title:"Objectifs", help_goal_text:"Crée un ou plusieurs objectifs d'épargne avec un montant et une date précise. L'appli calcule combien mettre de côté par mois, par semaine et par jour. Un objectif atteint est marqué automatiquement comme accompli.",
       help_history_title:"Historique", help_history_text:"Note tes dépenses et tes gains au jour le jour. Le graphique des 31 derniers jours affiche les gains en vert et les dépenses en rouge, avec le solde final — que tu peux ensuite associer à l'un de tes objectifs. L'argent que tu mets de côté pour un objectif apparaît en bleu dans la liste.",
       help_data_title:"Tes données", help_data_text:"Tout est stocké uniquement sur cet appareil, sans compte ni connexion. Le bouton \"Réinitialiser les données\" efface définitivement tout ce que tu as enregistré.",
@@ -864,8 +865,9 @@
       prof_part_wants:"Wants",
       prof_part_savings:"Savings",
       prof_part_buffer:"Buffer",
-      manual_title:"Pick my own combination (optional)", manual_title_change:"Change my combination (optional)", manual_help:"You can also build your split by hand: pick a basis, then a digit combination that adds up to 10 (or 100). You can change it any time.", manual_need_total:"First enter what you own to see the combinations.",
+      manual_title:"Pick my own combination (optional)", manual_title_change:"Change my combination (optional)", manual_help:"Build your split by hand: pick a basis, then a digit combination that adds up to 10 (or 100). You can change it any time.", manual_need_total:"First enter what you own to see the combinations.",
       rep_title:"My split", rep_badge:"Optional", rep_intro:"Split what you own into parts, based on your budget. Do it whenever you like, or not at all: the budget works fine on its own.", btn_add_rep:"Add a split", rep_flow_title:"New split", rep_cancel:"Cancel", rep_remove:"Remove this split", rep_remove_confirm:"Confirm removal?",
+      manual_title_main:"Pick my combination", manual_title_change_main:"Change my combination", rep_intro_again:"Add a new split of what you own: enter the amount, pick your combination and name each part.",
       prof_part_pct:"≈ {p}%",
       prof_res_why:"Your needs (fixed costs and essentials) take {n}% of your income, your wants {w}%, and you'd like to save {s}%.",
       prof_res_buffer:"You have {b} left each month: it goes into “Buffer”, for the unexpected.",
@@ -912,7 +914,7 @@
       title_settings:"Settings", lbl_language:"Language", lbl_currency:"Currency", lbl_mode:"Mode",
       mode_dark:"Dark", mode_light:"Light",
       title_help:"Help",
-      help_home_title:"Split", help_home_text:"Set your monthly budget with the sliders: the calculations update live. Then, if you like, add a split of what you own: the idea is to split it based on your expenses and how important they are. The app can suggest a suitable split, or you pick your own combination. A split is optional: you can add, change or remove one at any time.",
+      help_home_title:"Split", help_home_text:"Set your monthly budget with the sliders: the calculations update live. Then, if you like, add a split of what you own: the idea is to split it based on your expenses and how important they are. The app can suggest a suitable split, or you pick your own combination. A split is optional: you can add, change or remove one at any time. The first time, the app can suggest a split based on your budget; after that, each new split is built freely, because the names and amounts of the parts can change.",
       help_goal_title:"Goals", help_goal_text:"Create one or several savings goals with an amount and a precise date. The app calculates how much to save per month, week and day. A goal that's reached is automatically marked as completed.",
       help_history_title:"History", help_history_text:"Log your expenses and income day by day. The 31-day chart shows income in green and expenses in red, with the final balance — which you can then link to one of your goals. Money you set aside for a goal shows up in blue in the list.",
       help_data_title:"Your data", help_data_text:"Everything is stored only on this device, with no account and no connection. The \"Reset data\" button permanently erases everything you've saved.",
@@ -964,8 +966,9 @@
       prof_part_wants:"Wünsche",
       prof_part_savings:"Sparen",
       prof_part_buffer:"Puffer",
-      manual_title:"Meine Kombination selbst wählen (optional)", manual_title_change:"Meine Kombination ändern (optional)", manual_help:"Du kannst deine Aufteilung auch selbst zusammenstellen: Wähle eine Basis und dann eine Ziffernkombination, die 10 (oder 100) ergibt. Du kannst sie jederzeit ändern.", manual_need_total:"Gib zuerst an, was du besitzt, um die Kombinationen zu sehen.",
+      manual_title:"Meine Kombination selbst wählen (optional)", manual_title_change:"Meine Kombination ändern (optional)", manual_help:"Stelle deine Aufteilung selbst zusammen: Wähle eine Basis und dann eine Ziffernkombination, die 10 (oder 100) ergibt. Du kannst sie jederzeit ändern.", manual_need_total:"Gib zuerst an, was du besitzt, um die Kombinationen zu sehen.",
       rep_title:"Meine Aufteilung", rep_badge:"Optional", rep_intro:"Teile das, was du besitzt, nach deinem Budget in Teile auf. Du kannst das jederzeit tun – oder gar nicht: Das Budget funktioniert auch allein.", btn_add_rep:"Aufteilung hinzufügen", rep_flow_title:"Neue Aufteilung", rep_cancel:"Abbrechen", rep_remove:"Aufteilung entfernen", rep_remove_confirm:"Entfernen bestätigen?",
+      manual_title_main:"Meine Kombination wählen", manual_title_change_main:"Meine Kombination ändern", rep_intro_again:"Füge eine neue Aufteilung deines Besitzes hinzu: Gib den Betrag an, wähle deine Kombination und benenne jeden Teil.",
       prof_part_pct:"≈ {p} %",
       prof_res_why:"Dein Bedarf (Fixkosten und Notwendiges) macht {n} % deines Einkommens aus, deine Wünsche {w} %, und du möchtest {s} % sparen.",
       prof_res_buffer:"Dir bleiben jeden Monat {b} übrig: Sie landen im „Puffer“ für Unvorhergesehenes.",
@@ -1012,7 +1015,7 @@
       title_settings:"Einstellungen", lbl_language:"Sprache", lbl_currency:"Währung", lbl_mode:"Modus",
       mode_dark:"Dunkel", mode_light:"Hell",
       title_help:"Hilfe",
-      help_home_title:"Aufteilung", help_home_text:"Stelle dein Monatsbudget mit den Reglern ein: Die Berechnungen laufen live. Danach kannst du, wenn du möchtest, eine Aufteilung deines Besitzes hinzufügen: Die Idee ist, ihn nach deinen Ausgaben und deren Wichtigkeit aufzuteilen. Die App kann dir eine passende Aufteilung vorschlagen, oder du wählst deine Kombination selbst. Eine Aufteilung ist optional: Du kannst jederzeit eine hinzufügen, ändern oder entfernen.",
+      help_home_title:"Aufteilung", help_home_text:"Stelle dein Monatsbudget mit den Reglern ein: Die Berechnungen laufen live. Danach kannst du, wenn du möchtest, eine Aufteilung deines Besitzes hinzufügen: Die Idee ist, ihn nach deinen Ausgaben und deren Wichtigkeit aufzuteilen. Die App kann dir eine passende Aufteilung vorschlagen, oder du wählst deine Kombination selbst. Eine Aufteilung ist optional: Du kannst jederzeit eine hinzufügen, ändern oder entfernen. Beim ersten Mal kann die App dir eine Aufteilung nach deinem Budget vorschlagen; danach stellst du jede neue Aufteilung frei zusammen, denn die Namen und Beträge der Teile können sich ändern.",
       help_goal_title:"Ziele", help_goal_text:"Erstelle ein oder mehrere Sparziele mit einem Betrag und einem genauen Datum. Die App berechnet, wie viel du pro Monat, Woche und Tag sparen musst. Ein erreichtes Ziel wird automatisch als erreicht markiert.",
       help_history_title:"Verlauf", help_history_text:"Erfasse deine Ausgaben und Einnahmen Tag für Tag. Das Diagramm der letzten 31 Tage zeigt Einnahmen in Grün und Ausgaben in Rot, mit dem Endsaldo — den du danach einem deiner Ziele zuordnen kannst. Geld, das du für ein Ziel zurücklegst, erscheint blau in der Liste.",
       help_data_title:"Deine Daten", help_data_text:"Alles wird nur auf diesem Gerät gespeichert, ohne Konto und ohne Verbindung. Die Schaltfläche „Daten zurücksetzen\" löscht endgültig alles, was du gespeichert hast.",
@@ -1059,6 +1062,7 @@
     manualNeedTotal: document.getElementById('manualNeedTotal'),
     repAddCard: document.getElementById('repAddCard'),
     repAddBtn: document.getElementById('repAddBtn'),
+    repIntro: document.getElementById('repIntro'),
     repFlowHead: document.getElementById('repFlowHead'),
     repCancelBtn: document.getElementById('repCancelBtn'),
     repRemoveBtn: document.getElementById('repRemoveBtn'),
@@ -1235,7 +1239,7 @@
     state = {
       totalCents:null, base:10, combo:null, labels:null, finalized:false, repartitions:[],
       goals:[], totalAssociatedToGoals:0, associationLog:[],
-      expenses:[], chat:{ messages:[] }, account:{ name:'', photo:null }, profile:null, budget:null, repOpen:false, onboardingSeen:false,
+      expenses:[], chat:{ messages:[] }, account:{ name:'', photo:null }, profile:null, budget:null, repOpen:false, repDone:false, onboardingSeen:false,
       settings:{ lang:detectDeviceLang(), currency:'EUR', theme:'dark', notifications:false }
     };
     nextExpId = 1;
@@ -1304,7 +1308,7 @@
   }
   function renderCombos(){
     const haveTotal = state.totalCents !== null && !isNaN(state.totalCents) && state.totalCents > 0;
-    els.manualTitle.textContent = tr(state.combo ? 'manual_title_change' : 'manual_title');
+    els.manualTitle.textContent = tr(state.combo ? (state.repDone ? 'manual_title_change_main' : 'manual_title_change') : (state.repDone ? 'manual_title_main' : 'manual_title'));
     els.manualNeedTotal.style.display = haveTotal ? 'none' : 'block';
     if(!haveTotal){
       els.comboBlock.style.display = 'none'; els.assignBlock.style.display = 'none'; return;
@@ -1358,7 +1362,7 @@
     if(vbtn) vbtn.addEventListener('click', () => {
       const fields = Array.from(els.assignBlock.querySelectorAll('.assign-label-input')).map(inp => ({ el: inp, valid: !!inp.value.trim() }));
       if(!flagFields(fields)) return;
-      state.finalized = true; state.repOpen = false; save(); renderHome();
+      state.finalized = true; state.repOpen = false; state.repDone = true; save(); renderHome();
     });
   }
   let editingFinal = false;
@@ -1661,7 +1665,7 @@
   });
 
   function renderRecommendation(){
-    const flow = !state.finalized && state.repOpen;      // la répartition conseillée n'apparaît que si l'utilisateur choisit d'ajouter une répartition
+    const flow = !state.finalized && state.repOpen && !state.repDone;      // proposée une seule fois, à la première répartition ; ensuite les noms et les montants changent : on repart de zéro
     els.recBlock.style.display = flow ? 'block' : 'none';
     if(!flow){ els.recBlock.innerHTML = ''; return; }
     const pr = budgetProfile();
@@ -1724,12 +1728,13 @@
   function renderRepSection(){
     const flow = !state.finalized && state.repOpen;
     els.repAddCard.style.display = (!state.finalized && !state.repOpen) ? 'block' : 'none';
+    els.repIntro.textContent = tr(state.repDone ? 'rep_intro_again' : 'rep_intro');
     els.repFlowHead.style.display = flow ? 'block' : 'none';
     els.setupBlock.style.display = flow ? 'block' : 'none';
     els.repRemoveBtn.style.display = (state.finalized && !editingFinal) ? 'block' : 'none';
   }
   els.repAddBtn.addEventListener('click', () => {
-    state.repOpen = true; els.manualDetails.open = false;
+    state.repOpen = true; els.manualDetails.open = !!state.repDone;      // 1re fois : le conseil du budget d'abord ; ensuite le choix des combinaisons est le chemin principal
     save(); renderHome();
     els.repFlowHead.scrollIntoView({ block:'start', behavior:'smooth' });
   });
@@ -1778,7 +1783,8 @@
       state.repartitions.push({ id: nextRepId++, date: todayISO(), totalCents: state.totalCents, base: state.base, combo: state.combo, labels: state.labels });
     }
     state.combo = null; state.labels = null; state.finalized = false;
-    state.repOpen = true; els.manualDetails.open = false;      // « Ajouter une répartition » : on repart sur une nouvelle, l'ancienne reste dans « Répartitions précédentes »
+    state.repOpen = true; els.manualDetails.open = true;      // « Ajouter une répartition » : on repart de zéro (montant, combinaison, noms), l'ancienne reste dans « Répartitions précédentes »
+    state.totalCents = null; els.inpTotal.value = '';
     save(); renderHome();
   });
 
@@ -2317,7 +2323,7 @@
           state = Object.assign({
             totalCents:null, base:10, combo:null, labels:null, finalized:false, repartitions:[],
             goals:[], totalAssociatedToGoals:0, associationLog:[],
-            expenses:[], chat:{ messages:[] }, account:{ name:'', photo:null }, profile:null, budget:null, repOpen:false, onboardingSeen:false,
+            expenses:[], chat:{ messages:[] }, account:{ name:'', photo:null }, profile:null, budget:null, repOpen:false, repDone:false, onboardingSeen:false,
             settings:{ lang:detectDeviceLang(), currency:'EUR', theme:'dark', notifications:false }
           }, parsed);
           state.expenses = state.expenses || [];
@@ -2342,6 +2348,7 @@
           state.associationLog = state.associationLog || [];
           nextAssocLogId = state.associationLog.reduce((m,e) => Math.max(m, e.id || 0), 0) + 1;
           if(parsed.repOpen === undefined && !state.finalized && (state.combo || state.totalCents > 0)) state.repOpen = true;   // un brouillon existant reste visible
+          if(parsed.repDone === undefined && (state.finalized || (state.repartitions || []).length > 0)) state.repDone = true;   // une répartition existe déjà : on ne repropose plus celle du budget
         }
       } else {
         state.settings.lang = detectDeviceLang();
