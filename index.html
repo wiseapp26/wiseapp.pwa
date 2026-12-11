@@ -173,14 +173,27 @@
   .navbar{
     position:fixed; left:50%; transform:translateX(-50%);
     bottom:calc(12px + env(safe-area-inset-bottom));
-    width:min(420px, calc(100% - 24px));
+    width:calc(100% - 24px); max-width:420px;
     display:flex; gap:2px; padding:7px;
     background:rgba(15,20,32,.80);
     -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4);
     border:1px solid var(--border); border-radius:26px;
     box-shadow:0 14px 34px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.30);
     z-index:50;
+    transition:max-width .4s cubic-bezier(.22,.8,.24,1), bottom .4s cubic-bezier(.22,.8,.24,1), padding .3s ease, border-radius .3s ease, box-shadow .3s ease;
   }
+  /* Barre adaptative : elle se réduit en une pastille d'icônes quand on défile vers le bas, et reprend toute sa taille dès qu'on remonte */
+  .navbar.compact{ max-width:236px; bottom:calc(8px + env(safe-area-inset-bottom)); padding:5px; border-radius:22px; box-shadow:0 8px 20px rgba(0,0,0,.40), 0 1px 4px rgba(0,0,0,.28); }
+  /* Redirections : la cible est amenée à l'écran et mise en évidence un instant */
+  @keyframes navTargetPulse{ 0%{ box-shadow:0 0 0 0 rgba(52,211,153,.55); } 100%{ box-shadow:0 0 0 16px rgba(52,211,153,0); } }
+  .nav-target{ animation:navTargetPulse 1.2s ease-out 1; }
+  @media (prefers-reduced-motion: reduce){ .nav-target{ animation:none; outline:2px solid var(--accent); outline-offset:3px; } }
+  #profileBlock, #repAddCard, #repFlowHead, #setupBlock, #assignBlock, #finalBlock, #recBlock, #manualDetails, #newGoalDetails, #assocPromptBlock, #addMovementCard, #goalsActiveList > .card{ scroll-margin-top:calc(14px + env(safe-area-inset-top, 0px)); }
+  .assoc-slim{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .assoc-slim .amt{ font-size:1.2rem; }
+  .assoc-slim button{ width:auto; margin:0; padding:10px 18px; }
+  .set-sub{ flex-basis:100%; font-size:0.8rem; color:var(--text-soft); margin-top:4px; line-height:1.4; }
+  #budgetResetBtn.confirming{ background:var(--danger); color:#fff; border-color:var(--danger); }
   /* Répartition facultative */
   #profileBlock{ margin-bottom:18px; }
   .rep-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -208,9 +221,18 @@
   .surplus-card select{ width:100%; font-size:16px; background:var(--card-hi); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:9px 10px; }
   .surplus-card .btn-primary, .surplus-card .reset-btn{ width:100%; }
   body.light .navbar{ background:rgba(255,255,255,.82); box-shadow:0 14px 30px rgba(20,30,50,.18), 0 2px 6px rgba(20,30,50,.10); }
-  .navbar button{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; color:var(--text-mute); font-size:0.65rem; font-weight:600; cursor:pointer; padding:7px 2px; border-radius:19px; transition:background .2s ease, color .2s ease; }
-  .navbar button span{ max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .navbar button svg{ width:20px; height:20px; }
+  .navbar button{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; color:var(--text-mute); font-size:0.65rem; font-weight:600; cursor:pointer; padding:7px 2px; border-radius:19px; transition:background .2s ease, color .2s ease, padding .3s ease, gap .3s ease; }
+  .navbar button span{ display:block; max-width:100%; max-height:1.5em; opacity:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:max-height .3s ease, opacity .2s ease; }
+  .navbar.compact button{ gap:0; padding:10px 2px; }
+  .navbar.compact button span{ max-height:0; opacity:0; }
+  .navbar button svg{ width:20px; height:20px; transition:transform .3s ease; }
+  .navbar.compact button svg{ transform:scale(1.1); }
+  @media (max-height:480px){   /* écran très bas (téléphone en paysage) : icônes seules */
+    .navbar{ max-width:300px; }
+    .navbar button{ gap:0; padding:8px 2px; }
+    .navbar button span{ max-height:0; opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){ .navbar, .navbar button, .navbar button span, .navbar button svg{ transition:none; } }
   .navbar button.active{ color:var(--accent); background:rgba(52,211,153,.14); }
   body.light .navbar button.active{ background:rgba(16,160,110,.12); }
   /* ====== Hiérarchie visuelle : trois niveaux ======
@@ -281,7 +303,7 @@
   .bp-help{ font-size:0.8rem; color:var(--text-mute); margin:6px 2px 0; }
   .bp-sub{ font-size:1.05rem; font-weight:650; margin:22px 0 10px; color:var(--text); }
   .bp-bar{ display:flex; height:14px; background:var(--card-hi); border-radius:999px; overflow:hidden; margin-bottom:4px; }
-  .bp-bar span{ display:block; height:100%; transition:width .2s ease; }
+  .bp-bar span{ display:block; height:100%; }
   .bp-group{ border-top:1px solid var(--border-soft); }
   .bp-bar + .bp-group{ border-top:none; }
   .bp-group summary{ display:flex; align-items:center; gap:8px; padding:14px 2px; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
@@ -314,7 +336,7 @@
   .tab-section.active{ display:block; }
 
   .progress-track{ height:10px; border-radius:999px; background:var(--card-hi); overflow:hidden; margin-top:12px; }
-  .progress-fill{ height:100%; background:linear-gradient(90deg, var(--accent-deep), var(--accent)); border-radius:999px; transition:width .4s ease; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg, var(--accent-deep), var(--accent)); border-radius:999px; }
   .progress-label{ display:flex; justify-content:space-between; margin-top:6px; font-family:var(--font-mono); font-size:0.74rem; color:var(--text-soft); }
   .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
   .stat-box{ background:var(--card-hi); border-radius:12px; padding:12px; border:1px solid var(--border-soft); }
@@ -550,17 +572,27 @@
   <section class="tab-section" id="tab-history">
     <div class="block" id="assocPromptBlock" style="display:none;">
       <div class="card" style="border-color:var(--accent);">
-        <div class="block-title" data-i18n="title_assoc_prompt">Solde des 31 derniers jours</div>
-        <div class="amt" id="assocNetAmount" style="font-size:1.4rem; margin-bottom:10px;">0,00 €</div>
-        <p class="subtitle" data-i18n="assoc_prompt_text" style="margin-bottom:10px;"></p>
-        <div id="assocGoalRows"></div>
-        <div class="net-status" id="assocRemainText" style="margin:10px 0;"></div>
-        <button class="btn-primary" id="assocApplyBtn" data-i18n="btn_assoc_apply" style="margin-top:0;" disabled>Associer</button>
-        <button class="reset-btn ghost" id="assocDismissBtn" data-i18n="btn_assoc_dismiss">Non merci</button>
-        <p class="subtitle" id="assocOverflowMsg" style="display:none; margin-top:10px; color:var(--accent);"></p>
+        <div class="block-title" data-i18n="title_assoc_prompt">Argent disponible à associer</div>
+        <div id="assocFull">
+          <div class="amt" id="assocNetAmount" style="font-size:1.4rem; margin-bottom:10px;">0,00 €</div>
+          <p class="subtitle" data-i18n="assoc_prompt_text" style="margin-bottom:10px;"></p>
+          <div id="assocGoalRows"></div>
+          <div class="net-status" id="assocRemainText" style="margin:10px 0;"></div>
+          <button class="btn-primary" id="assocApplyBtn" data-i18n="btn_assoc_apply" style="margin-top:0;" disabled>Associer</button>
+          <button class="reset-btn ghost" id="assocDismissBtn" data-i18n="btn_assoc_dismiss">Plus tard</button>
+          <p class="subtitle" id="assocOverflowMsg" style="display:none; margin-top:10px; color:var(--accent);"></p>
+        </div>
+        <div class="assoc-slim" id="assocSlim" style="display:none;">
+          <div class="amt" id="assocSlimAmt"></div>
+          <button type="button" class="btn-primary" id="assocOpenBtn" data-i18n="btn_assoc_open">Associer</button>
+        </div>
+        <div id="assocInfo" style="display:none;">
+          <p class="subtitle" id="assocInfoText" style="margin:0 0 12px;"></p>
+          <button type="button" class="btn-primary" id="assocInfoBtn" style="margin-top:0;"></button>
+        </div>
       </div>
     </div>
-    <div class="block"><div class="card">
+    <div class="block"><div class="card" id="addMovementCard">
       <div class="block-title" data-i18n="title_add_expense">Ajouter un mouvement</div>
       <div class="mode-toggle" id="movTypeToggle" style="margin-bottom:10px;">
         <button type="button" class="active" data-type="expense" data-i18n="type_expense">Dépense</button>
@@ -627,9 +659,10 @@
           <button data-theme="light" data-i18n="mode_light">Clair</button>
         </div>
       </div>
-      <div class="settings-row">
+      <div class="settings-row" style="flex-wrap:wrap;">
         <span data-i18n="set_profile_row">Budget mensuel</span>
-        <button class="reset-btn ghost" id="profileRedoBtn" data-i18n="btn_profile_redo" style="width:auto; margin-top:0; padding:8px 14px;">Modifier</button>
+        <button class="reset-btn ghost" id="budgetResetBtn" data-i18n="btn_budget_reset" style="width:auto; margin-top:0; padding:8px 14px;">Remettre à zéro</button>
+        <div class="set-sub" id="budgetSummary"></div>
       </div>
     </div></div>
 
@@ -767,6 +800,7 @@
       manual_title:"Choisir ma combinaison moi-même (facultatif)", manual_title_change:"Changer ma combinaison (facultatif)", manual_help:"Compose ta répartition à la main : choisis une base, puis une combinaison de chiffres qui fait 10 (ou 100). Tu pourras la changer quand tu veux.", manual_need_total:"Indique d'abord ce que tu possèdes pour voir les combinaisons.",
       rep_title:"Ma répartition", rep_badge:"Facultatif", rep_intro:"Partage ce que tu possèdes en parts, selon ton budget. Tu peux le faire quand tu veux, ou pas du tout : le budget fonctionne très bien seul.", btn_add_rep:"Ajouter une répartition", rep_flow_title:"Nouvelle répartition", rep_cancel:"Annuler", rep_remove:"Retirer la répartition", rep_remove_confirm:"Confirmer le retrait ?",
       manual_title_main:"Choisir ma combinaison", manual_title_change_main:"Changer ma combinaison", rep_intro_again:"Ajoute une nouvelle répartition de ce que tu possèdes : indique le montant, choisis ta combinaison et nomme chaque part.",
+      btn_assoc_open:"Associer", assoc_info_none:"Il n'y a pas d'argent disponible à associer pour l'instant. Ajoute un gain : tu pourras ensuite l'associer à un objectif.", btn_assoc_add_gain:"Ajouter un gain", assoc_info_nogoal:"Crée d'abord un objectif d'épargne : tu pourras ensuite y associer de l'argent depuis ici.", btn_assoc_create_goal:"Créer un objectif", assoc_done_note:"{amount} associé à tes objectifs.", btn_budget_reset:"Remettre à zéro", budget_reset_confirm:"Confirmer ?", budget_reset_done:"Budget remis à zéro.", set_budget_summary:"Revenu {i} · Dépenses {s} · Épargne {r} %", set_budget_empty:"Pas encore renseigné : règle ton budget depuis l'accueil.",
       prof_part_pct:"≈ {p} %",
       prof_res_why:"Tes besoins (charges fixes et essentiel) représentent {n} % de tes revenus, tes plaisirs {w} %, et tu souhaites épargner {s} %.",
       prof_res_buffer:"Il te reste {b} par mois : je l'ai placé dans « Marge », pour les imprévus.",
@@ -776,7 +810,6 @@
       prof_manual:"Choisir ma combinaison moi-même",
       prof_note:"Repères calculés à partir de ton budget, pas un conseil financier personnalisé.",
       set_profile_row:"Budget mensuel",
-      btn_profile_redo:"Modifier",
       sub_goal:"Fixe un objectif d'épargne et une date d'échéance : on calcule combien mettre de côté pour l'atteindre.",
       sub_history:"Note tes dépenses au jour le jour et visualise ce que tu as dépensé sur les 31 derniers jours.",
       sub_profile:"Gère les préférences de l'application.",
@@ -791,7 +824,7 @@
       title_goals_done:"Objectifs accomplis", badge_completed:"Objectif accompli", btn_mark_complete:"Marquer comme accompli", btn_reopen:"Rouvrir",
       title_assoc_log:"Argent associé — historique",
       title_assoc_prompt:"Argent disponible à associer", assoc_prompt_text:"Ce montant vient de tes gains et dépenses enregistrés, moins ce qui est déjà associé à un objectif — chaque somme ne peut être donnée qu'une seule fois. Veux-tu en donner une partie à un ou plusieurs objectifs ?",
-      btn_assoc_apply:"Associer", btn_assoc_dismiss:"Non merci", assoc_remain:"Reste à répartir :", assoc_over:"Dépassement de",
+      btn_assoc_apply:"Associer", btn_assoc_dismiss:"Plus tard", assoc_remain:"Reste à répartir :", assoc_over:"Dépassement de",
       assoc_overflow_note:"{amount} n'a pas été utilisé car un objectif était déjà atteint — cette somme reste disponible, tu peux la donner à un autre objectif ci-dessus.",
       goal_saved_overflow_note:"Objectif déjà atteint — {amount} de surplus n'a pas été enregistré, pour ne pas dépasser le montant visé.",
       title_surplus:"Objectif déjà atteint", surplus_prompt_text:"{amount} dépasse ce que cet objectif peut encore recevoir. Tu peux le donner à un autre objectif, ou le garder comme gain du jour.",
@@ -815,7 +848,7 @@
       title_help:"Aide",
       help_home_title:"Répartition", help_home_text:"Règle ton budget du mois avec les curseurs : les calculs se font en direct. Ensuite, si tu veux, ajoute une répartition de ce que tu possèdes : l'idée est de la répartir selon tes dépenses et selon leur importance. L'appli peut te proposer une répartition adaptée, ou tu choisis ta combinaison toi-même. La répartition est facultative : tu peux en ajouter, en changer ou en retirer à tout moment. La première fois, l'appli peut te proposer une répartition à partir de ton budget ; ensuite, chaque nouvelle répartition se compose librement, car les noms et les montants des parts peuvent changer.",
       help_goal_title:"Objectifs", help_goal_text:"Crée un ou plusieurs objectifs d'épargne avec un montant et une date précise. L'appli calcule combien mettre de côté par mois, par semaine et par jour. Un objectif atteint est marqué automatiquement comme accompli.",
-      help_history_title:"Historique", help_history_text:"Note tes dépenses et tes gains au jour le jour. Le graphique des 31 derniers jours affiche les gains en vert et les dépenses en rouge, avec le solde final — que tu peux ensuite associer à l'un de tes objectifs. L'argent que tu mets de côté pour un objectif apparaît en bleu dans la liste.",
+      help_history_title:"Historique", help_history_text:"Note tes dépenses et tes gains au jour le jour. Le graphique des 31 derniers jours affiche les gains en vert et les dépenses en rouge, avec le solde final — que tu peux ensuite associer à l'un de tes objectifs. L'argent que tu mets de côté pour un objectif apparaît en bleu dans la liste. La carte « Argent disponible à associer » reste toujours visible : tu peux associer de l'argent à un objectif quand tu veux, ou la replier pour plus tard.",
       help_data_title:"Tes données", help_data_text:"Tout est stocké uniquement sur cet appareil, sans compte ni connexion. Le bouton \"Réinitialiser les données\" efface définitivement tout ce que tu as enregistré.",
       title_about:"À propos", about_creator:"Créé par",
       title_data:"Données", btn_reset_data:"Réinitialiser les données", btn_reset_confirm:"Confirmer la suppression ?", confirm_reset:"Es-tu sûr de vouloir réinitialiser toutes les données ? Cette action est irréversible.",
@@ -868,6 +901,7 @@
       manual_title:"Pick my own combination (optional)", manual_title_change:"Change my combination (optional)", manual_help:"Build your split by hand: pick a basis, then a digit combination that adds up to 10 (or 100). You can change it any time.", manual_need_total:"First enter what you own to see the combinations.",
       rep_title:"My split", rep_badge:"Optional", rep_intro:"Split what you own into parts, based on your budget. Do it whenever you like, or not at all: the budget works fine on its own.", btn_add_rep:"Add a split", rep_flow_title:"New split", rep_cancel:"Cancel", rep_remove:"Remove this split", rep_remove_confirm:"Confirm removal?",
       manual_title_main:"Pick my combination", manual_title_change_main:"Change my combination", rep_intro_again:"Add a new split of what you own: enter the amount, pick your combination and name each part.",
+      btn_assoc_open:"Allocate", assoc_info_none:"There's no money available to allocate right now. Add an income: you can then allocate it to a goal.", btn_assoc_add_gain:"Add income", assoc_info_nogoal:"Create a savings goal first: you can then allocate money to it from here.", btn_assoc_create_goal:"Create a goal", assoc_done_note:"{amount} allocated to your goals.", btn_budget_reset:"Reset", budget_reset_confirm:"Confirm?", budget_reset_done:"Budget reset.", set_budget_summary:"Income {i} · Spending {s} · Savings {r}%", set_budget_empty:"Not filled in yet: set your budget from the home screen.",
       prof_part_pct:"≈ {p}%",
       prof_res_why:"Your needs (fixed costs and essentials) take {n}% of your income, your wants {w}%, and you'd like to save {s}%.",
       prof_res_buffer:"You have {b} left each month: it goes into “Buffer”, for the unexpected.",
@@ -877,7 +911,6 @@
       prof_manual:"I'll pick my own combination",
       prof_note:"Guidelines calculated from your budget, not personalised financial advice.",
       set_profile_row:"Monthly budget",
-      btn_profile_redo:"Edit",
       sub_goal:"Set a savings goal and a deadline date: we calculate how much to save to reach it.",
       sub_history:"Log your expenses day by day and see what you spent over the last 31 days.",
       sub_profile:"Manage the app's preferences.",
@@ -892,7 +925,7 @@
       title_goals_done:"Completed goals", badge_completed:"Goal completed", btn_mark_complete:"Mark as complete", btn_reopen:"Reopen",
       title_assoc_log:"Allocated money — history",
       title_assoc_prompt:"Money available to allocate", assoc_prompt_text:"This amount comes from your logged income and expenses, minus what's already been allocated to a goal — each amount can only be given once. Want to give some of it to one or more goals?",
-      btn_assoc_apply:"Apply", btn_assoc_dismiss:"No thanks", assoc_remain:"Left to allocate:", assoc_over:"Over by",
+      btn_assoc_apply:"Apply", btn_assoc_dismiss:"Later", assoc_remain:"Left to allocate:", assoc_over:"Over by",
       assoc_overflow_note:"{amount} wasn't used because a goal was already reached — this amount stays available, you can give it to another goal above.",
       goal_saved_overflow_note:"Goal already reached — {amount} of surplus wasn't recorded, to avoid going over the target amount.",
       title_surplus:"Goal already reached", surplus_prompt_text:"{amount} is more than this goal can still take. You can give it to another goal, or keep it as today's gain.",
@@ -916,7 +949,7 @@
       title_help:"Help",
       help_home_title:"Split", help_home_text:"Set your monthly budget with the sliders: the calculations update live. Then, if you like, add a split of what you own: the idea is to split it based on your expenses and how important they are. The app can suggest a suitable split, or you pick your own combination. A split is optional: you can add, change or remove one at any time. The first time, the app can suggest a split based on your budget; after that, each new split is built freely, because the names and amounts of the parts can change.",
       help_goal_title:"Goals", help_goal_text:"Create one or several savings goals with an amount and a precise date. The app calculates how much to save per month, week and day. A goal that's reached is automatically marked as completed.",
-      help_history_title:"History", help_history_text:"Log your expenses and income day by day. The 31-day chart shows income in green and expenses in red, with the final balance — which you can then link to one of your goals. Money you set aside for a goal shows up in blue in the list.",
+      help_history_title:"History", help_history_text:"Log your expenses and income day by day. The 31-day chart shows income in green and expenses in red, with the final balance — which you can then link to one of your goals. Money you set aside for a goal shows up in blue in the list. The “Money available to allocate” card always stays visible: you can allocate money to a goal whenever you like, or fold it away for later.",
       help_data_title:"Your data", help_data_text:"Everything is stored only on this device, with no account and no connection. The \"Reset data\" button permanently erases everything you've saved.",
       title_about:"About", about_creator:"Created by",
       title_data:"Data", btn_reset_data:"Reset all data", btn_reset_confirm:"Confirm deletion?", confirm_reset:"Are you sure you want to reset all data? This cannot be undone.",
@@ -969,6 +1002,7 @@
       manual_title:"Meine Kombination selbst wählen (optional)", manual_title_change:"Meine Kombination ändern (optional)", manual_help:"Stelle deine Aufteilung selbst zusammen: Wähle eine Basis und dann eine Ziffernkombination, die 10 (oder 100) ergibt. Du kannst sie jederzeit ändern.", manual_need_total:"Gib zuerst an, was du besitzt, um die Kombinationen zu sehen.",
       rep_title:"Meine Aufteilung", rep_badge:"Optional", rep_intro:"Teile das, was du besitzt, nach deinem Budget in Teile auf. Du kannst das jederzeit tun – oder gar nicht: Das Budget funktioniert auch allein.", btn_add_rep:"Aufteilung hinzufügen", rep_flow_title:"Neue Aufteilung", rep_cancel:"Abbrechen", rep_remove:"Aufteilung entfernen", rep_remove_confirm:"Entfernen bestätigen?",
       manual_title_main:"Meine Kombination wählen", manual_title_change_main:"Meine Kombination ändern", rep_intro_again:"Füge eine neue Aufteilung deines Besitzes hinzu: Gib den Betrag an, wähle deine Kombination und benenne jeden Teil.",
+      btn_assoc_open:"Zuordnen", assoc_info_none:"Im Moment ist kein Geld zum Zuordnen verfügbar. Füge eine Einnahme hinzu: Du kannst sie dann einem Ziel zuordnen.", btn_assoc_add_gain:"Einnahme hinzufügen", assoc_info_nogoal:"Erstelle zuerst ein Sparziel: Danach kannst du von hier aus Geld zuordnen.", btn_assoc_create_goal:"Ziel erstellen", assoc_done_note:"{amount} deinen Zielen zugeordnet.", btn_budget_reset:"Zurücksetzen", budget_reset_confirm:"Bestätigen?", budget_reset_done:"Budget zurückgesetzt.", set_budget_summary:"Einkommen {i} · Ausgaben {s} · Sparquote {r} %", set_budget_empty:"Noch nicht ausgefüllt: Stelle dein Budget auf dem Startbildschirm ein.",
       prof_part_pct:"≈ {p} %",
       prof_res_why:"Dein Bedarf (Fixkosten und Notwendiges) macht {n} % deines Einkommens aus, deine Wünsche {w} %, und du möchtest {s} % sparen.",
       prof_res_buffer:"Dir bleiben jeden Monat {b} übrig: Sie landen im „Puffer“ für Unvorhergesehenes.",
@@ -978,7 +1012,6 @@
       prof_manual:"Ich wähle meine Kombination selbst",
       prof_note:"Richtwerte, die aus deinem Budget berechnet werden, keine persönliche Finanzberatung.",
       set_profile_row:"Monatsbudget",
-      btn_profile_redo:"Ändern",
       sub_goal:"Lege ein Sparziel und ein Fälligkeitsdatum fest: wir berechnen, wie viel du sparen musst.",
       sub_history:"Erfasse deine Ausgaben Tag für Tag und sieh, was du in den letzten 31 Tagen ausgegeben hast.",
       sub_profile:"Verwalte die App-Einstellungen.",
@@ -993,7 +1026,7 @@
       title_goals_done:"Erreichte Ziele", badge_completed:"Ziel erreicht", btn_mark_complete:"Als erreicht markieren", btn_reopen:"Wieder öffnen",
       title_assoc_log:"Zugeordnetes Geld — Verlauf",
       title_assoc_prompt:"Verfügbares Geld zum Zuordnen", assoc_prompt_text:"Dieser Betrag stammt aus deinen erfassten Einnahmen und Ausgaben, abzüglich dessen, was bereits einem Ziel zugeordnet wurde — jeder Betrag kann nur einmal vergeben werden. Möchtest du einen Teil davon einem oder mehreren Zielen zuordnen?",
-      btn_assoc_apply:"Anwenden", btn_assoc_dismiss:"Nein danke", assoc_remain:"Noch zu verteilen:", assoc_over:"Überschreitung um",
+      btn_assoc_apply:"Anwenden", btn_assoc_dismiss:"Später", assoc_remain:"Noch zu verteilen:", assoc_over:"Überschreitung um",
       assoc_overflow_note:"{amount} wurde nicht verwendet, da ein Ziel bereits erreicht war — dieser Betrag bleibt verfügbar, du kannst ihn oben einem anderen Ziel geben.",
       goal_saved_overflow_note:"Ziel bereits erreicht — {amount} Überschuss wurde nicht erfasst, um den Zielbetrag nicht zu überschreiten.",
       title_surplus:"Ziel bereits erreicht", surplus_prompt_text:"{amount} übersteigt das, was dieses Ziel noch aufnehmen kann. Du kannst es einem anderen Ziel geben oder als heutigen Gewinn behalten.",
@@ -1017,7 +1050,7 @@
       title_help:"Hilfe",
       help_home_title:"Aufteilung", help_home_text:"Stelle dein Monatsbudget mit den Reglern ein: Die Berechnungen laufen live. Danach kannst du, wenn du möchtest, eine Aufteilung deines Besitzes hinzufügen: Die Idee ist, ihn nach deinen Ausgaben und deren Wichtigkeit aufzuteilen. Die App kann dir eine passende Aufteilung vorschlagen, oder du wählst deine Kombination selbst. Eine Aufteilung ist optional: Du kannst jederzeit eine hinzufügen, ändern oder entfernen. Beim ersten Mal kann die App dir eine Aufteilung nach deinem Budget vorschlagen; danach stellst du jede neue Aufteilung frei zusammen, denn die Namen und Beträge der Teile können sich ändern.",
       help_goal_title:"Ziele", help_goal_text:"Erstelle ein oder mehrere Sparziele mit einem Betrag und einem genauen Datum. Die App berechnet, wie viel du pro Monat, Woche und Tag sparen musst. Ein erreichtes Ziel wird automatisch als erreicht markiert.",
-      help_history_title:"Verlauf", help_history_text:"Erfasse deine Ausgaben und Einnahmen Tag für Tag. Das Diagramm der letzten 31 Tage zeigt Einnahmen in Grün und Ausgaben in Rot, mit dem Endsaldo — den du danach einem deiner Ziele zuordnen kannst. Geld, das du für ein Ziel zurücklegst, erscheint blau in der Liste.",
+      help_history_title:"Verlauf", help_history_text:"Erfasse deine Ausgaben und Einnahmen Tag für Tag. Das Diagramm der letzten 31 Tage zeigt Einnahmen in Grün und Ausgaben in Rot, mit dem Endsaldo — den du danach einem deiner Ziele zuordnen kannst. Geld, das du für ein Ziel zurücklegst, erscheint blau in der Liste. Die Karte „Verfügbares Geld zum Zuordnen“ bleibt immer sichtbar: Du kannst jederzeit Geld einem Ziel zuordnen oder sie für später einklappen.",
       help_data_title:"Deine Daten", help_data_text:"Alles wird nur auf diesem Gerät gespeichert, ohne Konto und ohne Verbindung. Die Schaltfläche „Daten zurücksetzen\" löscht endgültig alles, was du gespeichert hast.",
       title_about:"Über uns", about_creator:"Erstellt von",
       title_data:"Daten", btn_reset_data:"Daten zurücksetzen", btn_reset_confirm:"Löschen bestätigen?", confirm_reset:"Möchtest du wirklich alle Daten zurücksetzen? Das kann nicht rückgängig gemacht werden.",
@@ -1080,7 +1113,8 @@
     pageSubtitle: document.getElementById('pageSubtitle'),
     profileBlock: document.getElementById('profileBlock'),
     recBlock: document.getElementById('recBlock'),
-    profileRedoBtn: document.getElementById('profileRedoBtn'),
+    budgetResetBtn: document.getElementById('budgetResetBtn'),
+    budgetSummary: document.getElementById('budgetSummary'),
 
     inpNewGoalName: document.getElementById('inpNewGoalName'),
     inpGoalTarget: document.getElementById('inpGoalTarget'),
@@ -1109,6 +1143,13 @@
     assocRemainText: document.getElementById('assocRemainText'),
     assocApplyBtn: document.getElementById('assocApplyBtn'),
     assocDismissBtn: document.getElementById('assocDismissBtn'),
+    assocFull: document.getElementById('assocFull'),
+    assocSlim: document.getElementById('assocSlim'),
+    assocSlimAmt: document.getElementById('assocSlimAmt'),
+    assocOpenBtn: document.getElementById('assocOpenBtn'),
+    assocInfo: document.getElementById('assocInfo'),
+    assocInfoText: document.getElementById('assocInfoText'),
+    assocInfoBtn: document.getElementById('assocInfoBtn'),
 
     inpExpLabel: document.getElementById('inpExpLabel'),
     inpExpAmount: document.getElementById('inpExpAmount'),
@@ -1246,7 +1287,7 @@
     nextRepId = 1;
     nextGoalId = 1;
     nextAssocLogId = 1;
-    assocDismissedSession = false;
+    assocCollapsed = false; assocLastAvail = 0;
     editingGoalId = null;
     editingFinal = false;
     editingRepId = null;
@@ -1260,8 +1301,43 @@
   });
 
   /* ---------- TAB NAV ---------- */
+  /* ---------- Barre de navigation adaptative : compacte en descendant, complète en remontant ---------- */
+  let navLastY = 0, navTicking = false;
+  function setNavCompact(on){ const nav = document.querySelector('.navbar'); if(nav) nav.classList.toggle('compact', !!on); }
+  function onNavScroll(){
+    navTicking = false;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const y = Math.min(maxY, Math.max(0, window.scrollY || window.pageYOffset || 0));   // borné : le rebond élastique en bas de page ne déclenche rien
+    const dy = y - navLastY;
+    if(y < 32){ setNavCompact(false); navLastY = y; }          // en haut de page : barre complète
+    else if(dy > 8){ setNavCompact(true); navLastY = y; }      // on descend : barre compacte
+    else if(dy < -8){ setNavCompact(false); navLastY = y; }    // on remonte : barre complète
+  }
+  window.addEventListener('scroll', () => { if(!navTicking){ navTicking = true; requestAnimationFrame(onNavScroll); } }, { passive:true });
+
+  /* ---------- Redirections : l'utilisateur est amené exactement là où l'action le dirige ---------- */
+  // Fait défiler la cible tout en haut de l'écran (immédiatement), la met en évidence un instant, et peut y placer le curseur.
+  function revealTarget(target, opts){
+    const el = typeof target === 'string' ? document.querySelector(target) : target;
+    if(!el) return;
+    opts = opts || {};
+    el.scrollIntoView({ block: opts.block || 'start', behavior: 'auto' });
+    if(opts.pulse !== false){
+      const pe = opts.pulseEl || el;
+      pe.classList.remove('nav-target'); void pe.offsetWidth; pe.classList.add('nav-target');
+      setTimeout(() => pe.classList.remove('nav-target'), 1500);
+    }
+    if(opts.focus){ try{ opts.focus.focus({ preventScroll:true }); }catch(_){} }
+  }
+  function goTo(tab, target, opts){
+    if(tab && activeTab !== tab) setTab(tab);
+    revealTarget(target, opts);
+  }
+
   function setTab(tab){
+    flushSave();
     activeTab = tab;
+    setNavCompact(false); navLastY = 0;      // changer d'onglet redéploie la barre
     document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1271,7 +1347,7 @@
     if(tab === 'profile') renderProfile();
     if(tab === 'home') renderHome();
   }
-  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { setTab(btn.dataset.tab); window.scrollTo(0, 0); }));   // un onglet s'ouvre toujours tout en haut
 
   /* ---------- HOME ---------- */
   // Répartit un total selon une combinaison, AU CENTIME PRÈS : la somme des parts est toujours égale au total
@@ -1329,6 +1405,7 @@
         state.labels = state.combo.map(() => '');
         els.manualDetails.open = false;          // la liste se range : la saisie des noms apparaît juste en dessous
         save(); renderHome();
+        revealTarget(els.assignBlock);
       });
     });
   }
@@ -1363,6 +1440,7 @@
       const fields = Array.from(els.assignBlock.querySelectorAll('.assign-label-input')).map(inp => ({ el: inp, valid: !!inp.value.trim() }));
       if(!flagFields(fields)) return;
       state.finalized = true; state.repOpen = false; state.repDone = true; save(); renderHome();
+      revealTarget(els.finalBlock);
     });
   }
   let editingFinal = false;
@@ -1634,6 +1712,7 @@
   // Saisie au clavier ou au curseur : mise à jour en direct, enregistrement quand on relâche
   els.profileBlock.addEventListener('input', (e) => {
     const t = e.target;
+    if(t.classList.contains('bp-range') || t.classList.contains('bp-num')) scheduleSave();
     if(t.classList.contains('bp-range')){
       const k = t.dataset.k;
       setBudgetValue(k, Math.round(parseFloat(t.value) * 100));
@@ -1698,7 +1777,7 @@
   els.recBlock.addEventListener('click', (e) => {
     const btn = e.target.closest ? e.target.closest('button') : null;
     if(!btn) return;
-    if(btn.id === 'recManual'){ els.manualDetails.open = true; els.manualDetails.scrollIntoView({ block:'start', behavior:'smooth' }); return; }
+    if(btn.id === 'recManual'){ els.manualDetails.open = true; revealTarget(els.manualDetails); return; }
     if(btn.id !== 'recUse') return;
     const pr = budgetProfile();
     if(!pr) return;
@@ -1706,8 +1785,7 @@
     if(tot === null || isNaN(tot) || tot <= 0){
       flagFields([{ el: els.inpTotal, valid:false }]);
       showToast(tr('prof_res_need_total'));
-      els.inpTotal.focus({ preventScroll:true });
-      els.inpTotal.scrollIntoView({ block:'center', behavior:'smooth' });   // centré : jamais caché par la barre flottante
+      revealTarget(els.inpTotal.closest('.card'), { block:'center', focus: els.inpTotal });   // amené à l'écran, centré, et mis en évidence
       return;
     }
     const rec = computeRecommendation(pr);
@@ -1715,6 +1793,7 @@
     state.combo = rec.combo.map(v => v * scale);
     state.labels = rec.keys.map(k => tr('prof_part_' + k));
     save(); renderHome();
+    revealTarget(els.assignBlock);      // la suite (nommer les parts) apparaît juste là
   });
 
   function renderProfileBlock(){
@@ -1736,12 +1815,13 @@
   els.repAddBtn.addEventListener('click', () => {
     state.repOpen = true; els.manualDetails.open = !!state.repDone;      // 1re fois : le conseil du budget d'abord ; ensuite le choix des combinaisons est le chemin principal
     save(); renderHome();
-    els.repFlowHead.scrollIntoView({ block:'start', behavior:'smooth' });
+    revealTarget(els.repFlowHead, { pulseEl: els.inpTotal.closest('.card') });
   });
   els.repCancelBtn.addEventListener('click', () => {
     state.repOpen = false; state.totalCents = null; state.combo = null; state.labels = null;
     els.inpTotal.value = ''; els.manualDetails.open = false;
     save(); renderHome();
+    revealTarget(els.repAddCard);
   });
   let repRemoveTimer = null;
   els.repRemoveBtn.addEventListener('click', () => {
@@ -1757,9 +1837,8 @@
     state.finalized = false; state.repOpen = false; state.combo = null; state.labels = null; state.totalCents = null;
     els.inpTotal.value = ''; editingFinal = false;
     save(); renderHome();
+    revealTarget(els.repAddCard);
   });
-  // Paramètres → « Modifier » : va au budget (toujours affiché en haut de l'accueil)
-  els.profileRedoBtn.addEventListener('click', () => { setTab('home'); renderHome(); window.scrollTo(0, 0); });
 
   function renderHome(){
     els.totalSuffix.textContent = currencySymbols[state.settings.currency] || '€';
@@ -1786,6 +1865,7 @@
     state.repOpen = true; els.manualDetails.open = true;      // « Ajouter une répartition » : on repart de zéro (montant, combinaison, noms), l'ancienne reste dans « Répartitions précédentes »
     state.totalCents = null; els.inpTotal.value = '';
     save(); renderHome();
+    revealTarget(els.repFlowHead, { pulseEl: els.inpTotal.closest('.card') });
   });
 
   /* ---------- GOAL ---------- */
@@ -1844,6 +1924,7 @@
     checkNewGoalValid();
     save(); renderGoal();
     els.newGoalDetails.open = false;   // objectif créé : on referme le formulaire
+    revealTarget(els.goalsActiveList.lastElementChild);   // on montre le nouvel objectif
   });
   let editingGoalId = null;
   function goalCardHtml(g, isDone){
@@ -2028,7 +2109,7 @@
   }
 
   /* ---------- Association d'argent réel (jamais compté deux fois) à un ou plusieurs objectifs ---------- */
-  let assocDismissedSession = false;
+  let assocCollapsed = false, assocLastAvail = 0;     // « Plus tard » replie la carte (sans la faire disparaître)
   const assocAmounts = {}; // { goalId: cents } — montants saisis pour la répartition en cours
   function availableToAssociate(){
     return allTimeNet() - (state.totalAssociatedToGoals || 0);
@@ -2037,9 +2118,17 @@
     els.assocOverflowMsg.style.display = 'none';
     const available = availableToAssociate();
     const activeGoals = state.goals.filter(g => !g.completed);
-    const show = !assocDismissedSession && activeGoals.length > 0 && available > 0;
-    els.assocPromptBlock.style.display = show ? 'block' : 'none';
-    if(!show) return;
+    if(available > assocLastAvail) assocCollapsed = false;      // de l'argent nouveau est arrivé : la carte se redéploie toute seule
+    assocLastAvail = available;
+    // La carte reste TOUJOURS visible dans l'Historique : formulaire, barre repliée, ou explication avec un bouton qui y mène.
+    els.assocPromptBlock.style.display = 'block';
+    const mode = activeGoals.length === 0 ? 'nogoal' : (available <= 0 ? 'none' : (assocCollapsed ? 'slim' : 'full'));
+    els.assocFull.style.display = mode === 'full' ? 'block' : 'none';
+    els.assocSlim.style.display = mode === 'slim' ? 'flex' : 'none';
+    els.assocInfo.style.display = (mode === 'nogoal' || mode === 'none') ? 'block' : 'none';
+    if(mode === 'nogoal'){ els.assocInfoText.textContent = tr('assoc_info_nogoal'); els.assocInfoBtn.textContent = tr('btn_assoc_create_goal'); els.assocInfoBtn.dataset.act = 'goal'; return; }
+    if(mode === 'none'){ els.assocInfoText.textContent = tr('assoc_info_none'); els.assocInfoBtn.textContent = tr('btn_assoc_add_gain'); els.assocInfoBtn.dataset.act = 'gain'; return; }
+    if(mode === 'slim'){ els.assocSlimAmt.textContent = '+' + fmt(available); els.assocSlimAmt.className = 'amt positive'; return; }
     els.assocNetAmount.textContent = '+' + fmt(available);
     els.assocNetAmount.className = 'amt positive';
     els.assocGoalRows.innerHTML = activeGoals.map(g =>
@@ -2100,10 +2189,10 @@
     state.totalAssociatedToGoals = (state.totalAssociatedToGoals || 0) + actuallyApplied;
     save();
     renderGoal(); renderHistory();
+    if(actuallyApplied > 0) showToast(tr('assoc_done_note').replace('{amount}', fmt(actuallyApplied)));
     if(leftover > 0){
       // Un ou plusieurs objectifs étaient déjà pleins : le surplus n'est pas consommé automatiquement —
       // on propose explicitement à l'utilisateur de le donner à un autre objectif ou de le garder.
-      els.assocPromptBlock.style.display = 'none';
       const eligible = state.goals.filter(x => !x.completed && x.targetCents > x.savedCents);
       showSurplusPrompt(leftover, eligible, (targetId, amount) => {
         const target = state.goals.find(x => x.id === targetId);
@@ -2118,13 +2207,18 @@
         save();
         renderGoal(); renderHistory();
       });
-    } else {
-      els.assocPromptBlock.style.display = 'none';
     }
   });
-  els.assocDismissBtn.addEventListener('click', () => {
-    assocDismissedSession = true;
-    els.assocPromptBlock.style.display = 'none';
+  els.assocDismissBtn.addEventListener('click', () => { assocCollapsed = true; renderAssocPrompt(); });
+  els.assocOpenBtn.addEventListener('click', () => { assocCollapsed = false; renderAssocPrompt(); revealTarget(els.assocPromptBlock); });
+  els.assocInfoBtn.addEventListener('click', () => {
+    if(els.assocInfoBtn.dataset.act === 'goal'){
+      els.newGoalDetails.open = true;
+      goTo('goal', els.newGoalDetails, { focus: els.inpNewGoalName });          // → Objectif, formulaire ouvert, curseur dans « Nom de l'objectif »
+    } else {
+      const inc = els.movTypeToggle.querySelector('button[data-type="income"]'); if(inc) inc.click();
+      revealTarget(document.getElementById('addMovementCard'), { focus: els.inpExpLabel });   // → formulaire « Ajouter un mouvement », sur « Gain »
+    }
   });
 
   /* ---------- HISTORY ---------- */
@@ -2274,8 +2368,27 @@
     els.savingsAmount.className = 'amt ' + (net >= 0 ? 'positive' : 'negative');
     els.savingsStatus.textContent = net >= 0 ? tr('net_positive') : tr('net_negative');
     els.savingsStatus.className = 'net-status ' + (net >= 0 ? 'win' : 'lose');
+    // Budget mensuel : résumé en direct + remise à zéro (tout le reste du budget se règle directement sur l'accueil)
+    const bt = budgetTotals(), hasBudget = bt.income > 0 || bt.spend > 0 || bt.save > 0;
+    els.budgetSummary.textContent = hasBudget
+      ? tr('set_budget_summary').replace('{i}', bt.income > 0 ? fmtWhole(bt.income) : '—').replace('{s}', fmtWhole(bt.spend)).replace('{r}', bt.income > 0 ? Math.round(bt.save / bt.income * 100) : '—')
+      : tr('set_budget_empty');
+    els.budgetResetBtn.disabled = !hasBudget;
     applyI18n();
   }
+  let budgetResetTimer = null;
+  els.budgetResetBtn.addEventListener('click', () => {
+    if(!els.budgetResetBtn.classList.contains('confirming')){          // double confirmation
+      els.budgetResetBtn.classList.add('confirming'); els.budgetResetBtn.textContent = tr('budget_reset_confirm');
+      clearTimeout(budgetResetTimer);
+      budgetResetTimer = setTimeout(() => { els.budgetResetBtn.classList.remove('confirming'); els.budgetResetBtn.textContent = tr('btn_budget_reset'); }, 3500);
+      return;
+    }
+    clearTimeout(budgetResetTimer);
+    els.budgetResetBtn.classList.remove('confirming'); els.budgetResetBtn.textContent = tr('btn_budget_reset');
+    state.budget = budgetDefaults(); plannerKey = '';
+    save(); renderHome(); renderProfile(); showToast(tr('budget_reset_done'));
+  });
   els.langToggle.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('click', () => { state.settings.lang = btn.dataset.lang; save(); applyI18n(); renderHome(); renderGoal(); renderHistory(); renderProfile(); });
   });
@@ -2303,6 +2416,17 @@
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
     catch(e){ console.error('Erreur de sauvegarde locale', e); return false; }
   }
+  // Enregistrement : presque instantané pendant la saisie (250 ms après la dernière frappe) et toujours à la fermeture / au changement d'onglet.
+  let saveTimer = null;
+  function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; save(); }, 250); }
+  function flushSave(){ if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; save(); } }
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') flushSave(); });
+  // « Entrée » / « Terminé » sur le clavier valide le champ tout de suite (au lieu d'attendre qu'on touche ailleurs)
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if(e.key === 'Enter' && t && t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number' || !t.type)){ e.preventDefault(); t.blur(); }
+  });
   function wipeStorage(){
     try{ localStorage.removeItem(STORAGE_KEY); return true; }
     catch(e){ console.error('Erreur de suppression locale', e); return false; }
